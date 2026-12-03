@@ -6,6 +6,19 @@ import { describe, expect, it } from "vitest";
 
 import { find, findSync } from "../src/find";
 
+function hasVersionField(json: string): boolean {
+  const data: unknown = JSON.parse(json);
+  return typeof data === "object" && data !== null && "version" in data && data.version != null;
+}
+
+async function hasPackageVersion(file: string): Promise<boolean> {
+  return basename(file) === "package.json" && hasVersionField(await readFile(file, "utf-8"));
+}
+
+function hasPackageVersionSync(file: string): boolean {
+  return basename(file) === "package.json" && hasVersionField(readFileSync(file, "utf-8"));
+}
+
 it("finds a single file without cwd", async () => {
   const result = await find(["minions.jpg", "package.json"]);
 
@@ -30,14 +43,7 @@ it("expect null when no files found", async () => {
 it("find file with custom test function", async () => {
   const result = await find("package.json", {
     cwd: join(__dirname, "fixtures", "a", "b"),
-    async test(file) {
-      const base = basename(file);
-      if (base === "package.json") {
-        const content = JSON.parse(await readFile(file, "utf-8"));
-        return content.version != null;
-      }
-      return false;
-    },
+    test: hasPackageVersion,
   });
 
   expect(result).toBe(join(__dirname, "fixtures", "package.json"));
@@ -52,7 +58,15 @@ it("expect find to stop when stop is reached", async () => {
   expect(result).toBeNull();
 });
 
-describe("find sync", () => {
+it("uses the default paths when cwd and stop are empty", async () => {
+  const options = { cwd: "", stop: "" };
+  const expected = join(__dirname, "..", "package.json");
+
+  await expect(find("package.json", options)).resolves.toBe(expected);
+  expect(findSync("package.json", options)).toBe(expected);
+});
+
+describe("findSync lookup", () => {
   it("finds a single file without cwd", () => {
     const result = findSync(["minions.jpg", "package.json"]);
 
@@ -73,18 +87,13 @@ describe("find sync", () => {
 
     expect(result).toBeNull();
   });
+});
 
-  it("find file with custom test function", () => {
+describe("findSync callback and stop options", () => {
+  it("finds a file with a custom test function", () => {
     const result = findSync("package.json", {
       cwd: join(__dirname, "fixtures", "a", "b"),
-      test(file) {
-        const base = basename(file);
-        if (base === "package.json") {
-          const content = JSON.parse(readFileSync(file, "utf-8"));
-          return content.version != null;
-        }
-        return false;
-      },
+      test: hasPackageVersionSync,
     });
 
     expect(result).toBe(join(__dirname, "fixtures", "package.json"));

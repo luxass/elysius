@@ -22,6 +22,10 @@ function isFileNotFoundError(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
 }
 
+function nonEmptyPath(path: string | undefined): string | undefined {
+  return path === "" ? undefined : path;
+}
+
 /**
  * Represents the options for searching files.
  */
@@ -75,9 +79,9 @@ export interface FindOptions {
  * ```
  */
 export async function find(name: string | string[], options?: FindOptions): Promise<string | null> {
-  let dir = resolve(options?.cwd || process.cwd());
+  let dir = resolve(nonEmptyPath(options?.cwd) ?? process.cwd());
 
-  const root = options?.stop || parse(dir).root;
+  const root = nonEmptyPath(options?.stop) ?? parse(dir).root;
   const fileNames = Array.isArray(name) ? name : [name];
 
   while (dir !== root) {
@@ -111,8 +115,8 @@ export async function find(name: string | string[], options?: FindOptions): Prom
  * ```
  */
 export function findSync(name: string | string[], options?: FindOptions): string | null {
-  let dir = resolve(options?.cwd || process.cwd());
-  const root = options?.stop || parse(dir).root;
+  let dir = resolve(nonEmptyPath(options?.cwd) ?? process.cwd());
+  const root = nonEmptyPath(options?.stop) ?? parse(dir).root;
   const fileNames = Array.isArray(name) ? name : [name];
 
   while (dir !== root) {
@@ -120,12 +124,13 @@ export function findSync(name: string | string[], options?: FindOptions): string
       const file = resolve(dir, name);
       try {
         statSync(file);
-        const test = options?.test || (() => true);
-        if (Object.getPrototypeOf(test).constructor.name === "AsyncFunction") {
+        const test = options?.test ?? (() => true);
+        if (Reflect.getPrototypeOf(test)?.constructor.name === "AsyncFunction") {
           throw new TypeError("You are using a async test in sync mode.");
         }
 
-        if (test(file)) return file;
+        const accepted = Boolean(test(file));
+        if (accepted) return file;
       } catch (error) {
         if (!isFileNotFoundError(error)) {
           throw error;
