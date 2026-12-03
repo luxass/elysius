@@ -207,8 +207,8 @@ catalogs:
       version: 4.1.11
   types:
     '@types/node':
-      specifier: 22.19.0
-      version: 22.19.0
+      specifier: 26.6.11
+      version: 26.6.11
 
 overrides:
   '@types/node>undici-types': 6.29.1
@@ -219,7 +219,7 @@ importers:
     devDependencies:
       '@types/node':
         specifier: catalog:types
-        version: 22.19.0
+        version: 26.6.11
       oxfmt:
         specifier: catalog:dev
         version: 0.80.0
@@ -240,7 +240,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: catalog:test
-        version: 4.1.11(@types/node@22.19.0)(vite@8.4.0(@types/node@22.19.0))
+        version: 4.1.11(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11))
 
 packages:
 
@@ -770,8 +770,8 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
-  '@types/node@22.19.0':
-    resolution: {integrity: sha512-xpr/lmLPQEj+TUnHmR+Ab91/glhJvsqcjB+yY0Ix9GO70H6Lb4FHH5GeqdOE5btAx7eIMwuHkp4H2MSkLcqWbA==}
+  '@types/node@26.6.11':
+    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
   '@vitest/expect@4.1.11':
     resolution: {integrity: sha512-VX2x5vNJXET47KAFzwERI+KRMtTTCSWTfSMKsW7JsUsXV4psq++e3DvZpuTDOpHcxytiDs6p2nhVb2tVDiiUYw==}
@@ -1625,7 +1625,7 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
-  '@types/node@22.19.0':
+  '@types/node@26.6.11':
     dependencies:
       undici-types: 6.29.1
 
@@ -1638,13 +1638,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.11(vite@8.4.0(@types/node@22.19.0))':
+  '@vitest/mocker@4.1.11(vite@8.4.0(@types/node@26.6.11))':
     dependencies:
       '@vitest/spy': 4.1.11
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.4.0(@types/node@22.19.0)
+      vite: 8.4.0(@types/node@26.6.11)
 
   '@vitest/pretty-format@4.1.11':
     dependencies:
@@ -2017,7 +2017,7 @@ snapshots:
 
   verkit@0.5.0: {}
 
-  vite@8.4.0(@types/node@22.19.0):
+  vite@8.4.0(@types/node@26.6.11):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -2025,14 +2025,14 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 22.19.0
+      '@types/node': 26.6.11
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitest@4.1.11(@types/node@22.19.0)(vite@8.4.0(@types/node@22.19.0)):
+  vitest@4.1.11(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)):
     dependencies:
       '@vitest/expect': 4.1.11
-      '@vitest/mocker': 4.1.11(vite@8.4.0(@types/node@22.19.0))
+      '@vitest/mocker': 4.1.11(vite@8.4.0(@types/node@26.6.11))
       '@vitest/pretty-format': 4.1.11
       '@vitest/runner': 4.1.11
       '@vitest/snapshot': 4.1.11
@@ -2049,10 +2049,10 @@ snapshots:
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 8.4.0(@types/node@22.19.0)
+      vite: 8.4.0(@types/node@26.6.11)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 22.19.0
+      '@types/node': 26.6.11
     transitivePeerDependencies:
       - msw
 

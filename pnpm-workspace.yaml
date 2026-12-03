@@ -23,4 +23,4 @@ catalogs:
     vitest: 4.1.11
 
   types:
-    "@types/node": 22.19.0
+    "@types/node": 26.6.11
