@@ -15,12 +15,12 @@ catalogs:
     oxfmt: 0.80.0
     oxlint: 1.95.0
     oxlint-tsgolint: 7.0.2009
-    publint: 0.3.15
-    tsdown: 0.23.4
+    publint: 0.3.25
+    tsdown: 0.23.7
     typescript: 5.9.3
 
   test:
     vitest: 4.1.11
 
   types:
-    "@types/node": 22.19.0
+    "@types/node": 22.20.7
