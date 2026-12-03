@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+
 import { describe, expect, it } from "vitest";
+
 import { find, findSync } from "../src/find";
 
 it("finds a single file without cwd", async () => {
@@ -89,22 +91,14 @@ describe("find sync", () => {
   });
 
   it("throw error when using async test inside sync", () => {
-    const result = () =>
+    expect(() =>
       findSync("package.json", {
         cwd: join(__dirname, "fixtures", "a", "b"),
         async test(file) {
-          const base = basename(file);
-          if (base === "package.json") {
-            const content = JSON.parse(await readFile(file, "utf-8"));
-            return content.version != null;
-          }
-          return false;
+          return (await readFile(file, "utf-8")).length > 0;
         },
-      });
-
-    expect(() => result()).toThrowError(
-      /^You are using a async test in sync mode.$/,
-    );
+      }),
+    ).toThrow(/^You are using a async test in sync mode\.$/u);
   });
 
   it("expect find to stop when stop is reached", () => {

@@ -99,10 +99,7 @@ export interface WalkOptions {
   exclude?: RegExp[];
 }
 
-function shouldIncludePath(
-  path: string,
-  exclude?: RegExp[],
-): boolean {
+function shouldIncludePath(path: string, exclude?: RegExp[]): boolean {
   if (exclude && exclude.some((pattern): boolean => !!path.match(pattern))) {
     return false;
   }
@@ -115,7 +112,10 @@ function shouldIncludePath(
  * @param {WalkOptions} options - The options for walking.
  * @returns A promise that resolves to an array of file paths.
  */
-export async function* walk(dir: string, options: WalkOptions = {}): AsyncIterableIterator<WalkEntry> {
+export async function* walk(
+  dir: string,
+  options: WalkOptions = {},
+): AsyncIterableIterator<WalkEntry> {
   const {
     maxDepth = Number.POSITIVE_INFINITY,
     includeFiles = true,
@@ -197,7 +197,10 @@ export async function* walk(dir: string, options: WalkOptions = {}): AsyncIterab
       }
     }
   } catch (err) {
-    throw new Error(`Error walking path "${normalize(dir)}": ${err instanceof Error ? err.message : err}`);
+    throw new Error(
+      `Error walking path "${normalize(dir)}": ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
+    );
   }
 }
 
@@ -240,7 +243,10 @@ export function* walkSync(dir: string, options: WalkOptions = {}): Iterable<Walk
   try {
     entries = readdirSync(dir, { withFileTypes: true });
   } catch (err) {
-    throw new Error(`Error walking path "${normalize(dir)}": ${err instanceof Error ? err.message : err}`);
+    throw new Error(
+      `Error walking path "${normalize(dir)}": ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
+    );
   }
 
   for (const entry of entries) {

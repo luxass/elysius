@@ -6,11 +6,5 @@
     "./find": "./src/find.ts",
     "./walk": "./src/walk.ts"
   },
-  "exclude": [
-    "tsup.config.ts",
-    "eslint.config.js",
-    "pnpm-lock.yaml",
-    ".github/**",
-    "tests/**"
-  ]
+  "exclude": ["tsup.config.ts", "eslint.config.js", "pnpm-lock.yaml", ".github/**", "tests/**"]
 }

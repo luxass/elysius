@@ -1,0 +1,26 @@
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  options: {
+    typeAware: true,
+    typeCheck: true,
+  },
+  plugins: ["unicorn", "typescript", "oxc", "vitest"],
+  categories: {
+    correctness: "error",
+    perf: "error",
+    suspicious: "error",
+    pedantic: "warn",
+  },
+  rules: {
+    "eslint/no-await-in-loop": "off",
+    "no-console": ["error", { allow: ["error"] }],
+    "no-shadow": "off",
+    "eslint/eqeqeq": ["warn", "always", { null: "ignore" }],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-unnecessary-boolean-literal-compare": "off",
+    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/no-unsafe-type-assertion": "off",
+    curly: "off",
+  },
+});

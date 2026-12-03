@@ -1,6 +1,8 @@
-import type { WalkEntry } from "../src/walk";
 import { join, normalize } from "node:path";
+
 import { describe, expect, it } from "vitest";
+
+import type { WalkEntry } from "../src/walk";
 import { walk, walkSync } from "../src/walk";
 
 it("should walk directory with default options", async () => {
@@ -10,9 +12,11 @@ it("should walk directory with default options", async () => {
   }
 
   expect(files).toHaveLength(8);
-  expect(files[0].name).toBe("fixtures");
-  expect(files[0].isDirectory).toBe(true);
-  expect(files[0].path).toBe(join(__dirname, "fixtures"));
+  expect(files[0]).toMatchObject({
+    name: "fixtures",
+    isDirectory: true,
+    path: join(__dirname, "fixtures"),
+  });
 });
 
 it("expect walk to throw when root is not a directory", async () => {
@@ -20,7 +24,11 @@ it("expect walk to throw when root is not a directory", async () => {
     for await (const _ of walk(join(__dirname, "fixtures", "package.json"))) {
       // noop
     }
-  }).rejects.toThrow(new Error(`Error walking path "${normalize(join(__dirname, "fixtures", "package.json"))}": ENOTDIR: not a directory, scandir '${normalize(join(__dirname, "fixtures", "package.json"))}'`));
+  }).rejects.toThrow(
+    new Error(
+      `Error walking path "${normalize(join(__dirname, "fixtures", "package.json"))}": ENOTDIR: not a directory, scandir '${normalize(join(__dirname, "fixtures", "package.json"))}'`,
+    ),
+  );
 });
 
 it("should only walk root directory when disabled includeFiles and includeSymlinks", async () => {
@@ -33,9 +41,11 @@ it("should only walk root directory when disabled includeFiles and includeSymlin
   }
 
   expect(files).toHaveLength(4);
-  expect(files[0].name).toBe("fixtures");
-  expect(files[0].isDirectory).toBe(true);
-  expect(files[0].path).toBe(join(__dirname, "fixtures"));
+  expect(files[0]).toMatchObject({
+    name: "fixtures",
+    isDirectory: true,
+    path: join(__dirname, "fixtures"),
+  });
 });
 
 it("should only walk root directory when disabled includeDirs", async () => {
@@ -47,7 +57,7 @@ it("should only walk root directory when disabled includeDirs", async () => {
   }
 
   expect(files).toHaveLength(4);
-  expect(files[3].name).toBe("package.json");
+  expect(files[3]).toMatchObject({ name: "package.json" });
 });
 
 it("should stop walking when maxDepth is reached", async () => {
@@ -100,9 +110,11 @@ it("should not include symlinks when option is disabled", async () => {
   }
 
   expect(files).toHaveLength(1);
-  expect(files[0].name).toBe("symlinks");
-  expect(files[0].isDirectory).toBe(true);
-  expect(files[0].path).toBe(join(__dirname, "fixtures", "a", "symlinks"));
+  expect(files[0]).toMatchObject({
+    name: "symlinks",
+    isDirectory: true,
+    path: join(__dirname, "fixtures", "a", "symlinks"),
+  });
 });
 
 it("should include symlinks by default", async () => {
@@ -142,17 +154,17 @@ it("should follow symlinks", async () => {
 it("should exclude files", async () => {
   const files: WalkEntry[] = [];
   for await (const entry of walk(join(__dirname, "fixtures"), {
-    exclude: [
-      /minions\.jpg/,
-    ],
+    exclude: [/minions\.jpg/],
   })) {
     files.push(entry);
   }
 
   expect(files).toHaveLength(7);
-  expect(files[0].name).toBe("fixtures");
-  expect(files[0].isDirectory).toBe(true);
-  expect(files[0].path).toBe(join(__dirname, "fixtures"));
+  expect(files[0]).toMatchObject({
+    name: "fixtures",
+    isDirectory: true,
+    path: join(__dirname, "fixtures"),
+  });
   expect(files.map((file) => file.name)).not.toContain("minions.jpg");
 });
 
@@ -164,9 +176,11 @@ describe("sync", () => {
     }
 
     expect(files).toHaveLength(8);
-    expect(files[0].name).toBe("fixtures");
-    expect(files[0].isDirectory).toBe(true);
-    expect(files[0].path).toBe(join(__dirname, "fixtures"));
+    expect(files[0]).toMatchObject({
+      name: "fixtures",
+      isDirectory: true,
+      path: join(__dirname, "fixtures"),
+    });
   });
 
   it("expect walk to throw when root is not a directory", () => {
@@ -174,7 +188,11 @@ describe("sync", () => {
       for (const _ of walkSync(join(__dirname, "fixtures", "package.json"))) {
         // noop
       }
-    }).toThrow(new Error(`Error walking path "${normalize(join(__dirname, "fixtures", "package.json"))}": ENOTDIR: not a directory, scandir '${normalize(join(__dirname, "fixtures", "package.json"))}'`));
+    }).toThrow(
+      new Error(
+        `Error walking path "${normalize(join(__dirname, "fixtures", "package.json"))}": ENOTDIR: not a directory, scandir '${normalize(join(__dirname, "fixtures", "package.json"))}'`,
+      ),
+    );
   });
 
   it("should only walk root directory when disabled includeFiles and includeSymlinks", () => {
@@ -187,9 +205,11 @@ describe("sync", () => {
     }
 
     expect(files).toHaveLength(4);
-    expect(files[0].name).toBe("fixtures");
-    expect(files[0].isDirectory).toBe(true);
-    expect(files[0].path).toBe(join(__dirname, "fixtures"));
+    expect(files[0]).toMatchObject({
+      name: "fixtures",
+      isDirectory: true,
+      path: join(__dirname, "fixtures"),
+    });
   });
 
   it("should only walk root directory when disabled includeDirs", () => {
@@ -201,7 +221,7 @@ describe("sync", () => {
     }
 
     expect(files).toHaveLength(4);
-    expect(files[3].name).toBe("package.json");
+    expect(files[3]).toMatchObject({ name: "package.json" });
   });
 
   it("should stop walking when maxDepth is reached", () => {
@@ -254,9 +274,11 @@ describe("sync", () => {
     }
 
     expect(files).toHaveLength(1);
-    expect(files[0].name).toBe("symlinks");
-    expect(files[0].isDirectory).toBe(true);
-    expect(files[0].path).toBe(join(__dirname, "fixtures", "a", "symlinks"));
+    expect(files[0]).toMatchObject({
+      name: "symlinks",
+      isDirectory: true,
+      path: join(__dirname, "fixtures", "a", "symlinks"),
+    });
   });
 
   it("should include symlinks by default", () => {
@@ -296,17 +318,17 @@ describe("sync", () => {
   it("should exclude files", () => {
     const files: WalkEntry[] = [];
     for (const entry of walkSync(join(__dirname, "fixtures"), {
-      exclude: [
-        /minions\.jpg/,
-      ],
+      exclude: [/minions\.jpg/],
     })) {
       files.push(entry);
     }
 
     expect(files).toHaveLength(7);
-    expect(files[0].name).toBe("fixtures");
-    expect(files[0].isDirectory).toBe(true);
-    expect(files[0].path).toBe(join(__dirname, "fixtures"));
+    expect(files[0]).toMatchObject({
+      name: "fixtures",
+      isDirectory: true,
+      path: join(__dirname, "fixtures"),
+    });
     expect(files.map((file) => file.name)).not.toContain("minions.jpg");
   });
 });
