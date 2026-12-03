@@ -20,6 +20,7 @@
  * const files = Array.from(walkSync("src"));
  * ```
  */
+import type { Stats } from "node:fs";
 import { readdirSync, realpathSync, statSync } from "node:fs";
 import { lstat, readdir, realpath, stat } from "node:fs/promises";
 import { basename, join, normalize } from "node:path";
@@ -99,193 +100,131 @@ export interface WalkOptions {
   exclude?: RegExp[];
 }
 
-function shouldIncludePath(
-  path: string,
-  exclude?: RegExp[],
-): boolean {
-  if (exclude && exclude.some((pattern): boolean => !!path.match(pattern))) {
-    return false;
-  }
-  return true;
+type ResolvedWalkOptions = Required<Omit<WalkOptions, "exclude">> & Pick<WalkOptions, "exclude">;
+type WalkEntryInfo = Pick<Stats, "isFile" | "isDirectory" | "isSymbolicLink">;
+
+function resolveWalkOptions({
+  maxDepth = Number.POSITIVE_INFINITY,
+  includeFiles = true,
+  includeDirs = true,
+  includeSymlinks = true,
+  followSymlinks = false,
+  exclude,
+}: WalkOptions): ResolvedWalkOptions {
+  return { maxDepth, includeFiles, includeDirs, includeSymlinks, followSymlinks, exclude };
 }
 
-/**
- * Recursively walks through a directory and returns an array of file paths.
- * @param {string} dir - The directory to walk through.
- * @param {WalkOptions} options - The options for walking.
- * @returns A promise that resolves to an array of file paths.
- */
-export async function* walk(dir: string, options: WalkOptions = {}): AsyncIterableIterator<WalkEntry> {
-  const {
-    maxDepth = Number.POSITIVE_INFINITY,
-    includeFiles = true,
-    includeDirs = true,
-    includeSymlinks = true,
-    followSymlinks = false,
-    exclude,
-  } = options;
+function matchesWalkExclusion(path: string, pattern: RegExp): boolean {
+  if (!pattern.global) return pattern.test(path);
 
-  if (maxDepth < 0) {
-    return;
-  }
-  if (includeDirs && shouldIncludePath(dir, exclude)) {
-    const info = await stat(dir);
-    yield {
-      path: dir,
-      name: basename(dir),
-      isFile: info.isFile(),
-      isDirectory: info.isDirectory(),
-      isSymlink: info.isSymbolicLink(),
-    };
-  }
-  if (maxDepth < 1 || !shouldIncludePath(dir, exclude)) {
-    return;
-  }
-
+  // Global matches start from the beginning of each path, as with String#match.
+  pattern.lastIndex = 0;
   try {
-    const entries = await readdir(dir, {
-      withFileTypes: true,
-      encoding: "utf-8",
-    });
-
-    for (const entry of entries) {
-      const path = join(dir, entry.name);
-
-      let isDirectory = entry.isDirectory();
-      let isFile = entry.isFile();
-      let isSymlink = entry.isSymbolicLink();
-
-      if (isSymlink) {
-        if (!followSymlinks) {
-          if (includeSymlinks && shouldIncludePath(path, exclude)) {
-            yield {
-              path,
-              isDirectory,
-              isFile,
-              isSymlink,
-              name: entry.name,
-            };
-          }
-          continue;
-        }
-        const realPath = await realpath(path);
-        // Caveat emptor: don't assume |path| is not a symlink. realpath()
-        // resolves symlinks but another process can replace the file system
-        // entity with a different type of entity before we call lstat().
-        const stats = await lstat(realPath);
-        isDirectory = stats.isDirectory();
-        isSymlink = stats.isSymbolicLink();
-        isFile = stats.isFile();
-      }
-
-      if (isSymlink || isDirectory) {
-        yield* walk(path, {
-          maxDepth: maxDepth - 1,
-          includeFiles,
-          includeDirs,
-          includeSymlinks,
-          followSymlinks,
-        });
-      } else if (includeFiles && shouldIncludePath(path, exclude)) {
-        yield {
-          path,
-          isDirectory,
-          isFile,
-          isSymlink,
-          name: entry.name,
-        };
-      }
-    }
-  } catch (err) {
-    throw new Error(`Error walking path "${normalize(dir)}": ${err instanceof Error ? err.message : err}`);
+    return pattern.test(path);
+  } finally {
+    pattern.lastIndex = 0;
   }
 }
 
-/**
- * Recursively walks through a directory and yields information about each file and directory encountered.
- * @param {string} dir - The directory to walk through.
- * @param {WalkOptions} options - Optional configuration options for the walk.
- * @returns An iterable of `WalkEntry` objects representing each file and directory encountered during the walk.
- */
-export function* walkSync(dir: string, options: WalkOptions = {}): Iterable<WalkEntry> {
-  const {
-    maxDepth = Number.POSITIVE_INFINITY,
-    includeFiles = true,
-    includeDirs = true,
-    includeSymlinks = true,
-    followSymlinks = false,
-    exclude,
-  } = options;
+function shouldIncludePath(path: string, exclude?: RegExp[]): boolean {
+  return !(exclude?.some((pattern) => matchesWalkExclusion(path, pattern)) ?? false);
+}
 
-  if (maxDepth < 0) {
-    return;
-  }
+function createWalkEntry(path: string, info: WalkEntryInfo, name = basename(path)): WalkEntry {
+  return {
+    path,
+    name,
+    isFile: info.isFile(),
+    isDirectory: info.isDirectory(),
+    isSymlink: info.isSymbolicLink(),
+  };
+}
 
-  if (includeDirs && shouldIncludePath(dir, exclude)) {
-    const info = statSync(dir);
-    yield {
-      path: dir,
-      name: basename(dir),
-      isFile: info.isFile(),
-      isDirectory: info.isDirectory(),
-      isSymlink: info.isSymbolicLink(),
-    };
-  }
+function childWalkOptions(options: ResolvedWalkOptions): WalkOptions {
+  const { maxDepth, includeFiles, includeDirs, includeSymlinks, followSymlinks } = options;
+  return { maxDepth: maxDepth - 1, includeFiles, includeDirs, includeSymlinks, followSymlinks };
+}
 
-  if (maxDepth < 1 || !shouldIncludePath(dir, exclude)) {
-    return;
-  }
+function walkPathError(dir: string, cause: unknown): Error {
+  const message = cause instanceof Error ? cause.message : String(cause);
+  return new Error(`Error walking path "${normalize(dir)}": ${message}`, { cause });
+}
 
-  let entries;
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch (err) {
-    throw new Error(`Error walking path "${normalize(dir)}": ${err instanceof Error ? err.message : err}`);
-  }
-
+async function* walkDirectoryChildren(dir: string, options: ResolvedWalkOptions) {
+  const entries = await readdir(dir, { withFileTypes: true, encoding: "utf-8" });
   for (const entry of entries) {
     const path = join(dir, entry.name);
-
-    let isDirectory = entry.isDirectory();
-    let isFile = entry.isFile();
-    let isSymlink = entry.isSymbolicLink();
-
-    if (isSymlink) {
-      if (!followSymlinks) {
-        if (includeSymlinks && shouldIncludePath(path, exclude)) {
-          yield {
-            path,
-            name: entry.name,
-            isFile,
-            isDirectory,
-            isSymlink,
-          };
-        }
-        continue;
-      }
-      const realPath = realpathSync(path);
-      const stats = statSync(realPath);
-      isDirectory = stats.isDirectory();
-      isSymlink = stats.isSymbolicLink();
-      isFile = stats.isFile();
+    const initial = createWalkEntry(path, entry, entry.name);
+    if (initial.isSymlink && !options.followSymlinks) {
+      if (options.includeSymlinks && shouldIncludePath(path, options.exclude)) yield initial;
+      continue;
     }
 
-    if (isSymlink || isDirectory) {
-      yield* walkSync(path, {
-        maxDepth: maxDepth - 1,
-        includeFiles,
-        includeDirs,
-        includeSymlinks,
-        followSymlinks,
-      });
+    // The target can become a symlink again between realpath and lstat.
+    const resolved = initial.isSymlink
+      ? createWalkEntry(path, await lstat(await realpath(path)), entry.name)
+      : initial;
+    if (resolved.isSymlink || resolved.isDirectory) {
+      yield* walk(path, childWalkOptions(options));
+    } else if (options.includeFiles && shouldIncludePath(path, options.exclude)) {
+      yield resolved;
+    }
+  }
+}
+
+/** Recursively yield information about each file and directory encountered. */
+export async function* walk(
+  dir: string,
+  options: WalkOptions = {},
+): AsyncIterableIterator<WalkEntry> {
+  const resolved = resolveWalkOptions(options);
+  if (resolved.maxDepth < 0) return;
+
+  if (resolved.includeDirs && shouldIncludePath(dir, resolved.exclude)) {
+    yield createWalkEntry(dir, await stat(dir));
+  }
+  if (resolved.maxDepth < 1 || !shouldIncludePath(dir, resolved.exclude)) return;
+
+  try {
+    yield* walkDirectoryChildren(dir, resolved);
+  } catch (error) {
+    throw walkPathError(dir, error);
+  }
+}
+
+function readWalkDirectorySync(dir: string) {
+  try {
+    return readdirSync(dir, { withFileTypes: true });
+  } catch (error) {
+    throw walkPathError(dir, error);
+  }
+}
+
+/** Recursively yield information about each file and directory encountered. */
+export function* walkSync(dir: string, options: WalkOptions = {}): Iterable<WalkEntry> {
+  const resolved = resolveWalkOptions(options);
+  const { exclude, followSymlinks, includeDirs, includeFiles, includeSymlinks, maxDepth } =
+    resolved;
+  if (maxDepth < 0) return;
+
+  if (includeDirs && shouldIncludePath(dir, exclude)) yield createWalkEntry(dir, statSync(dir));
+  if (maxDepth < 1 || !shouldIncludePath(dir, exclude)) return;
+
+  for (const entry of readWalkDirectorySync(dir)) {
+    const path = join(dir, entry.name);
+    const initial = createWalkEntry(path, entry, entry.name);
+    if (initial.isSymlink && !followSymlinks) {
+      if (includeSymlinks && shouldIncludePath(path, exclude)) yield initial;
+      continue;
+    }
+
+    const followed = initial.isSymlink
+      ? createWalkEntry(path, statSync(realpathSync(path)), entry.name)
+      : initial;
+    if (followed.isSymlink || followed.isDirectory) {
+      yield* walkSync(path, childWalkOptions(resolved));
     } else if (includeFiles && shouldIncludePath(path, exclude)) {
-      yield {
-        path,
-        name: entry.name,
-        isFile,
-        isDirectory,
-        isSymlink,
-      };
+      yield followed;
     }
   }
 }

@@ -30,7 +30,7 @@ const path = await find(["package.json", "tsconfig.json"], {
       return content.version;
     }
     return false;
-  }
+  },
 }); // returns `package.json` if it has a version field
 
 const path = findSync(["package.json", "tsconfig.json"], {
@@ -42,7 +42,7 @@ const path = findSync(["package.json", "tsconfig.json"], {
       return content.version;
     }
     return false;
-  }
+  },
 }); // returns `package.json` if it has a version field
 
 for await (const entry of walk("src")) {
@@ -57,6 +57,12 @@ for (const entry of walkSync("src")) {
 
 const paths = Array.from(walkSync("src")); // returns an array of all files in `src`
 ```
+
+## Development
+
+Use Node.js 24 LTS and the pnpm version pinned in `package.json`. Run `pnpm install --frozen-lockfile` to install dependencies.
+
+Run `pnpm lint` to check the code. Run `pnpm fmt:check` to check formatting. Run `pnpm fmt` to fix formatting. Change dependency versions in `pnpm-workspace.yaml`. Run `pnpm install` to update the lockfile.
 
 ## 📄 License
 

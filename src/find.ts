@@ -18,6 +18,14 @@ import { stat } from "node:fs/promises";
 import { parse, resolve } from "node:path";
 import process from "node:process";
 
+function isFileNotFoundError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
+}
+
+function nonEmptyPath(path: string | undefined): string | undefined {
+  return path === "" ? undefined : path;
+}
+
 /**
  * Represents the options for searching files.
  */
@@ -70,13 +78,10 @@ export interface FindOptions {
  * const path = await find("package.json"); // => /home/[REDACTED]/[REDACTED]/package.json
  * ```
  */
-export async function find(
-  name: string | string[],
-  options?: FindOptions,
-): Promise<string | null> {
-  let dir = resolve(options?.cwd || process.cwd());
+export async function find(name: string | string[], options?: FindOptions): Promise<string | null> {
+  let dir = resolve(nonEmptyPath(options?.cwd) ?? process.cwd());
 
-  const root = options?.stop || parse(dir).root;
+  const root = nonEmptyPath(options?.stop) ?? parse(dir).root;
   const fileNames = Array.isArray(name) ? name : [name];
 
   while (dir !== root) {
@@ -85,9 +90,9 @@ export async function find(
       try {
         await stat(file);
         if (!options?.test || (await options.test(file))) return file;
-      } catch (e: any) {
-        if (e.code !== "ENOENT") {
-          throw e;
+      } catch (error) {
+        if (!isFileNotFoundError(error)) {
+          throw error;
         }
       }
     }
@@ -109,12 +114,9 @@ export async function find(
  * const path = findSync("package.json"); // => /home/[REDACTED]/[REDACTED]/package.json
  * ```
  */
-export function findSync(
-  name: string | string[],
-  options?: FindOptions,
-): string | null {
-  let dir = resolve(options?.cwd || process.cwd());
-  const root = options?.stop || parse(dir).root;
+export function findSync(name: string | string[], options?: FindOptions): string | null {
+  let dir = resolve(nonEmptyPath(options?.cwd) ?? process.cwd());
+  const root = nonEmptyPath(options?.stop) ?? parse(dir).root;
   const fileNames = Array.isArray(name) ? name : [name];
 
   while (dir !== root) {
@@ -122,15 +124,16 @@ export function findSync(
       const file = resolve(dir, name);
       try {
         statSync(file);
-        const test = options?.test || (() => true);
-        if (Object.getPrototypeOf(test).constructor.name === "AsyncFunction") {
+        const test = options?.test ?? (() => true);
+        if (Reflect.getPrototypeOf(test)?.constructor.name === "AsyncFunction") {
           throw new TypeError("You are using a async test in sync mode.");
         }
 
-        if (!test || test(file)) return file;
-      } catch (e: any) {
-        if (e.code !== "ENOENT") {
-          throw e;
+        const accepted = Boolean(test(file));
+        if (accepted) return file;
+      } catch (error) {
+        if (!isFileNotFoundError(error)) {
+          throw error;
         }
       }
     }
