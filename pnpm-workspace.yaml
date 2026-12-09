@@ -6,21 +6,17 @@ catalogPrune: true
 strictDepBuilds: true
 blockExoticSubdeps: true
 
-overrides:
-  # The Node 22 types pin an older release that the trust policy rejects.
-  "@types/node>undici-types": 6.29.1
-
 catalogs:
   dev:
-    oxfmt: 0.80.0
-    oxlint: 1.95.0
+    oxfmt: 0.81.0
+    oxlint: 1.96.0
     oxlint-tsgolint: 7.0.2009
-    publint: 0.3.15
-    tsdown: 0.23.4
-    typescript: 5.9.3
+    publint: 0.3.25
+    tsdown: 0.23.8
+    typescript: 7.0.2
 
   test:
-    vitest: 4.1.11
+    vitest: 5.1.2
 
   types:
-    "@types/node": 22.19.0
+    "@types/node": 26.6.11
