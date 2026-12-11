@@ -8,7 +8,7 @@ blockExoticSubdeps: true
 
 overrides:
   # The Node 22 types pin an older release that the trust policy rejects.
-  "@types/node>undici-types": 6.29.1
+  "@types/node>undici-types": 8.14.1
 
 catalogs:
   dev:
