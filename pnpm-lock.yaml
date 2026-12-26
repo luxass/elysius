@@ -211,7 +211,7 @@ catalogs:
       version: 22.20.8
 
 overrides:
-  '@types/node>undici-types': 6.29.2
+  '@types/node>undici-types': 8.14.1
 
 importers:
 
@@ -1148,8 +1148,8 @@ packages:
   unconfig-core@7.5.0:
     resolution: {integrity: sha512-Su3FauozOGP44ZmKdHy2oE6LPjk51M/TRRjHv2HNCWiDvfvCoxC2lno6jevMA91MYAdCdwP05QnWdWpSbncX/w==}
 
-  undici-types@6.29.2:
-    resolution: {integrity: sha512-5f7g0o4agPTSQhSALPZ4ucSFAbKufqiGint9wGHs1ThmH1FmEzuCzrqgRQHt5CI/IcIDEwGVU5mczLmzRTsesQ==}
+  undici-types@8.14.1:
+    resolution: {integrity: sha512-yzyRonQ9qjBl2nyeY0t5/7K6j54Liqfi7zPRCn+GH1a+sIAUG+PMatjpIeKyZKgphmKmvtl5nX7xa3J6RJMqgQ==}
 
   verkit@0.5.0:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
@@ -1516,7 +1516,7 @@ snapshots:
 
   '@types/node@22.20.8':
     dependencies:
-      undici-types: 6.29.2
+      undici-types: 8.14.1
 
   '@vitest/expect@4.1.11':
     dependencies:
@@ -1874,7 +1874,7 @@ snapshots:
       '@quansync/fs': 1.1.0
       quansync: 1.0.0
 
-  undici-types@6.29.2: {}
+  undici-types@8.14.1: {}
 
   verkit@0.5.0: {}
 
