@@ -17,7 +17,7 @@ catalogs:
     oxlint-tsgolint: 7.1.2000
     publint: 0.3.25
     tsdown: 0.23.10
-    typescript: 5.9.3
+    typescript: 7.1.2
 
   test:
     vitest: 4.1.11
